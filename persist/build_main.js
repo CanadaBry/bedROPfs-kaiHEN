@@ -35,7 +35,8 @@ const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "../..");
 const RUNNER = path.resolve(ROOT, "bedrop/bedROP/payload/hbui/main.js");
-const CORE_JS = path.resolve(ROOT, "civfs/CivSwitchFS/dist/core.js");
+// Bundled copy of the CivSwitchFS dist part-1 build (same file persist_send.py streams).
+const CORE_JS = path.join(__dirname, "core.js");
 const OUT = path.join(__dirname, "upgraded_main.js");
 
 // Pinned authoritative runner (plan: "Authoritative runner source").

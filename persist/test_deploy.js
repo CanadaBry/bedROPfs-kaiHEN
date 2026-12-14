@@ -34,7 +34,7 @@ const vm = require("vm");
 
 const DEPLOY = path.join(__dirname, "persist_deploy.js");
 const MAIN_JS = path.join(__dirname, "upgraded_main.js");
-const CORE_JS = path.resolve(__dirname, "../../civfs/CivSwitchFS/dist/core.js");
+const CORE_JS = path.join(__dirname, "core.js"); // bundled CivSwitchFS dist part-1 copy
 const MANIFEST = path.join(__dirname, "production_manifest.json");
 const ORIG_MANIFEST = path.resolve(__dirname, "../../bedrop/bedROP/payload/manifest.json");
 const ORIG_RUNNER = path.resolve(__dirname, "../../bedrop/bedROP/payload/hbui/main.js");

@@ -6,7 +6,8 @@
 //
 // Inputs (all read-only):
 //   bedrop-fs/persist/upgraded_main.js          (artifact 1 — save-first gate runner)
-//   civfs/CivSwitchFS/dist/core.js              (part 1, staged into the kaihen subpack)
+//   core.js (this dir)                         (part 1, bundled copy of the CivSwitchFS
+//                                               dist build; staged into the kaihen subpack)
 //   bedrop/bedROP/payload/manifest.json         (original v2 pack manifest)
 //
 // Outputs:
@@ -34,7 +35,9 @@ const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "../..");
 const UPGRADED_MAIN = path.join(__dirname, "upgraded_main.js");
-const CORE_JS = path.resolve(ROOT, "civfs/CivSwitchFS/dist/core.js");
+// Bundled copy of the CivSwitchFS dist part-1 build (315,397 B,
+// sha256 5e987d8c27e7d536bf9a4bd890a3584ca93440f5ee59248d1a248dff1c87bcf4).
+const CORE_JS = path.join(__dirname, "core.js");
 const ORIG_MANIFEST = path.resolve(ROOT, "bedrop/bedROP/payload/manifest.json");
 
 const OUT_DEPLOY = path.join(__dirname, "persist_deploy.js");
@@ -476,7 +479,7 @@ const filesJson = {
     script: "persist_deploy.js",
     files: [
         { save: SAVE_MAIN, local: "upgraded_main.js" },
-        { save: SAVE_CORE, local: "../../civfs/CivSwitchFS/dist/core.js" },
+        { save: SAVE_CORE, local: "core.js" },
         { save: SAVE_MANIFEST, local: "production_manifest.json" },
     ],
 };

@@ -7,7 +7,7 @@
     },
     {
       "save": "user0:/games/com.mojang/resource_packs/payload/subpacks/kaihen/hbui/core.js",
-      "local": "../../civfs/CivSwitchFS/dist/core.js"
+      "local": "core.js"
     },
     {
       "save": "user0:/games/com.mojang/resource_packs/payload/manifest.json",
