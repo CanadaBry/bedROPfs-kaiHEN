@@ -1,0 +1,4 @@
+# Session logs and memory dumps (large; sha256/size recorded in offsets/mc-offsets.json)
+logs/
+
+node_modules/

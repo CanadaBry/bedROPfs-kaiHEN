@@ -1,0 +1,43 @@
+# Nintendo server block list — AdGuard DNS filtering rules (Adblock-style)
+# ||domain^ = block domain AND all its subdomains
+# Works in: AdGuard Home, AdGuard DNS, AdGuard for Windows/Mac/Android/TV
+#
+# Note: the two receive-lp1.*.srv.nintendo.net hosts from the original list
+# are subdomains of nintendo.net, so ||nintendo.net^ already covers them.
+# This also covers the connection-test hosts ctest.cdn.nintendo.net and
+# conntest.nintendowifi.net (subdomains of the blocked parents).
+
+||nintendoswitch.cn^
+||nintendoswitch.com.cn^
+||nintendoswitch.com^
+||nintendo.pl^
+||nintendo.ch^
+||nintendo.se^
+||nintendo.co.za^
+||nintendo.ru^
+||nintendo.pt^
+||nintendo.no^
+||nintendo.nl^
+||nintendo.it^
+||nintendo.hu^
+||nintendo.gr^
+||nintendo.fr^
+||nintendo.fi^
+||nintendo.de^
+||nintendo.dk^
+||nintendods.cz^
+||nintendo.be^
+||nintendo.at^
+||nintendo.co.nz^
+||nintendo.com.au^
+||nintendo.com.hk^
+||nintendo.tw^
+||nintendo.co.kr^
+||nintendo.es^
+||nintendowifi.net^
+||nintendo-europe.com^
+||nintendo.co.uk^
+||nintendo.co.jp^
+||nintendo.jp^
+||nintendo.net^
+||nintendo.com^

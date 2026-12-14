@@ -1,0 +1,118 @@
+{
+  "_comment": [
+    "Single source of truth for every offset used against the Minecraft SDK module",
+    "(custom 'nnSdk'/MOD0 format, fw 23.0.1 base). Every value was derived INDEPENDENTLY",
+    "for this port — NOT copied from the unverified bedROPfs. Provenance per entry:",
+    "  method 'symbol'  = looked up by mangled name in logs/symbols-all.tsv (clean flag",
+    "                     0x020012), then confirmed by disassembling the live image B.",
+    "  method 'svc'     = found by an svc-instruction scan of image B (tools/svcscan-imageB.mjs).",
+    "  method 'bedrop'  = resolved by the BedROP loader itself; re-confirmed against the",
+    "                     symbol table above (libc sockaddr/int variants).",
+    "Ground truth image: logs/fulldump-2026-12-13-16-5.bin, [0,0xB90000), single contiguous",
+    "segment, so sdk offset == file offset. Verify with: node tools/verify-mc-offsets.mjs"
+  ],
+  "image": {
+    "path": "logs/fulldump-2026-12-13-16-5.bin",
+    "size": 12124160,
+    "range": "[0x0, 0xB90000)",
+    "sha256": "f02086a3f876d533a9e7ca1f7e0cbf0bf350a0c2ff950dbceae1d2f0477ce401",
+    "note": "Image B. Live in-memory dump of the MC SDK module. Image A (sdk-full.bin) is stale."
+  },
+  "fs": {
+    "F_Tick":        { "value": "0x140db0", "method": "symbol", "symbol": "_ZN2nn2os13GetSystemTickEv" },
+    "F_Sleep":       { "value": "0x140c70", "method": "symbol", "symbol": "_ZN2nn2os11SleepThreadENS_8TimeSpanE" },
+    "F_FindMount":   { "value": "0xae940",  "method": "symbol", "symbol": "_ZN2nn2fs6detail4FindEPPNS1_18FileSystemAccessorEPKc", "note": "arg-shuffle thunk; accessor-output variant Find(FileSystemAccessor**, const char*)" },
+    "SendSync":      { "value": "0x157df0", "method": "symbol", "symbol": "_ZN2nn2sf4hipc15SendSyncRequestENS_3svc6HandleEPvm", "note": "IPC_SEND_DISPATCHER" },
+    "SM_Initialize": { "value": "0x158dc0", "method": "symbol", "symbol": "_ZN2nn2sf4hipc31InitializeHipcServiceResolutionEv" },
+    "SM_Finalize":   { "value": "0x158df0", "method": "symbol", "symbol": "_ZN2nn2sf4hipc29FinalizeHipcServiceResolutionEv" },
+    "SM_GetService": { "value": "0x158f40", "method": "symbol", "symbol": "_ZN2nn2sf4hipc20ConnectToHipcServiceEPNS_3svc6HandleEPKc" },
+    "SM_GetServiceHandle": { "value": "0x159120", "method": "symbol", "symbol": "_ZN2nn2sm16GetServiceHandleEPNS_3svc6HandleEPKcm" }
+  },
+  "mem": {
+    "memcpy": { "value": "0x583770", "method": "symbol", "symbol": "memcpy", "note": "BedROP anchor: sdk_base = read64(main_base+0x1590cac8) - 0x583770" },
+    "memset": { "value": "0x583a40", "method": "symbol", "symbol": "memset" }
+  },
+  "thread": {
+    "F_GetThreadPriority": { "value": "0x140c30", "method": "symbol", "symbol": "_ZN2nn2os17GetThreadPriorityEPKNS0_10ThreadTypeE" },
+    "F_GetThreadCoreMask": { "value": "0x140d30", "method": "symbol", "symbol": "_ZN2nn2os17GetThreadCoreMaskEPiPmPKNS0_10ThreadTypeE" }
+  },
+  "socket": {
+    "F_Socket":    { "value": "0x159980", "method": "bedrop", "symbol": "_ZN2nn6socket6SocketEiii" },
+    "F_Bind":      { "value": "0x159870", "method": "bedrop", "symbol": "_ZN2nn6socket4BindEiPK8sockaddrj" },
+    "F_Listen":    { "value": "0x159900", "method": "bedrop", "symbol": "_ZN2nn6socket6ListenEii" },
+    "F_Accept":    { "value": "0x159850", "method": "bedrop", "symbol": "_ZN2nn6socket6AcceptEiP8sockaddrPj" },
+    "F_Connect":   { "value": "0x159890", "method": "bedrop", "symbol": "_ZN2nn6socket7ConnectEiPK8sockaddrj" },
+    "F_Recv":      { "value": "0x1597d0", "method": "bedrop", "symbol": "_ZN2nn6socket4RecvEiPvmi" },
+    "F_Send":      { "value": "0x159810", "method": "bedrop", "symbol": "_ZN2nn6socket4SendEiPKvmi" },
+    "F_SockClose": { "value": "0x1599d0", "method": "bedrop", "symbol": "_ZN2nn6socket5CloseEi" }
+  },
+  "svc": {
+    "_comment": "SVC numbers are kernel ABI (stable across SDK builds); wrapper offsets are image-B-specific from the svc scan. 'entry' is the function start; for out-param wrappers the svc instruction sits a few bytes after entry.",
+    "CloseHandle":      { "value": "0x175644", "method": "svc", "svc": "0x16", "kind": "svc;ret",        "note": "clean svc;ret — entry == svc site" },
+    "CreateThread":     { "value": "0x17558c", "method": "svc", "svc": "0x08", "kind": "out-param",      "svcAt": "0x175590", "note": "str x0,[sp,#-0x10]!; svc #8; ldr x2,[sp]; str w1,[x2]; add sp,sp,#0x10; ret" },
+    "StartThread":      { "value": "0x1755a4", "method": "svc", "svc": "0x09", "kind": "svc;ret" },
+    "ExitThread":       { "value": "0x1755ac", "method": "svc", "svc": "0x0a", "kind": "svc;ret" },
+    "SetThreadCoreMask":{ "value": "0x1755fc", "method": "svc", "svc": "0x0f", "kind": "svc;ret" },
+    "WaitSync":         { "value": "0x175654", "method": "svc", "svc": "0x18", "kind": "out-param",      "svcAt": "0x175658", "note": "out-param wrapper" },
+    "WaitForAddress":   { "value": "0x17588c", "method": "svc", "svc": "0x34", "kind": "wrapper" },
+    "SignalToAddress":  { "value": "0x175774", "method": "svc", "svc": "0x35", "kind": "wrapper" }
+  },
+  "gadgets": {
+    "_comment": "ROP-frame gadgets for the raw-worker chain (civfs threads.js buildRawFrame). Derived INDEPENDENTLY by exact instruction-sequence matching over image B (tools/gadgets-seq-imageB.mjs) — NOT copied. LOAD_TABLE/CALL4/LONGJMP are UNIQUE matches; SAVE_RESULT has 12 functionally-identical candidates (str x0,[x19]; ldr x19,[sp,#0x10]; ldp x29,x30,[sp],#0x20; ret), of which 0x1a8740 is the canonical first (matches the bedROPfs cross-reference). GADGET_MEMSET/MEMCPY are the mem.* entries above.",
+    "GADGET_LOAD_TABLE":  { "value": "0x50074",  "method": "sequence", "note": "UNIQUE: ldr x8,[x21]; add x0,x8,w20,uxtw; ldp x20,x19,[sp,#0x20]; ldr x21,[sp,#0x10]; ldp x29,x30,[sp],#0x30; ret" },
+    "GADGET_CALL4":       { "value": "0x3b2070", "method": "sequence", "note": "UNIQUE: mov x0,x25; mov x1,x21; mov x2,x20; mov x3,x19; mov x7,xzr; ldr x8,[x8,#0x70]; blr x8" },
+    "GADGET_SAVE_RESULT": { "value": "0x1a8740", "method": "sequence", "note": "1 of 12 identical str x0,[x19]; ldr x19,[sp,#0x10]; ldp x29,x30,[sp],#0x20; ret" },
+    "GADGET_LONGJMP":     { "value": "0x5b2534", "method": "sequence", "note": "UNIQUE: the only br x30 in image B; ldp x19-x30 from [x0], sp from [x0+0x68], br x30 (thread entry)" }
+  },
+  "kaihen": {
+    "_comment": "kaiHEN chain offsets (ported from the CivSwitchFS-kaiHEN fork). The fork's Civ7 offsets are build-specific; every value below was re-derived against image B (tools/dump-chain-bytes.mjs, dump-event-bytes.mjs, verify-chain-bytes.mjs). 'bytes' = exact image-B bytes for the runtime verifySdkCode / scan checks. 'identical': true = byte-identical to the fork's Civ7 needle (offset relocated only); false = MC-specific bytes (offset symbol/disasm-derived, needle differs). The native svc-wrapper region is layout-identical Civ7<->MC relative to eventSyscallScan (see _layout_mirror), which anchors native.eventSyscallScan=0x175560. SM_GetServiceHandle also lives in fs.SM_GetServiceHandle (same value).",
+    "eventCode": {
+      "_comment": "workers.mjs EVENT_CODE — manual-reset light events (nn::os::*LightEvent). The four verified functions are byte-identical to the fork's 36B needles and each needle hits image B exactly once. finalize/tryWait are declared but never called (diagnostics only).",
+      "initialize": { "value": "0x13c070", "method": "symbol+bytes", "symbol": "_ZN2nn2os20InitializeLightEventEPNS0_14LightEventTypeEbNS0_14EventClearModeE", "bytes": "280080525f04007108040039e8179f1a3f000072080000394800805208119f1a080400b9", "identical": true, "civ7": "0x1324e0" },
+      "finalize":   { "value": "0x13c0a0", "method": "symbol", "symbol": "_ZN2nn2os18FinalizeLightEventEPNS0_14LightEventTypeE", "note": "declared, unused", "civ7": "0x132510" },
+      "signal":     { "value": "0x13c0b0", "method": "symbol+bytes", "symbol": "_ZN2nn2os16SignalLightEventEPNS0_14LightEventTypeE", "bytes": "ff0301d1fd7b01a9f65702a9f44f03a9fd430091f30300aa68464038e802003454008052", "identical": true, "civ7": "0x132520" },
+      "clear":      { "value": "0x13c1d0", "method": "symbol+bytes", "symbol": "_ZN2nn2os15ClearLightEventEPNS0_14LightEventTypeE", "bytes": "08100091bf3b03d51f2003d51f2003d509fd5f883f090071a10000541ffd098889ffff35", "identical": true, "civ7": "0x132640" },
+      "wait":       { "value": "0x13c210", "method": "symbol+bytes", "symbol": "_ZN2nn2os14WaitLightEventEPNS0_14LightEventTypeE", "bytes": "ff0301d1fd7b01a9f65702a9f44f03a9fd430091f30300aa684640384805003435008052", "identical": true, "civ7": "0x132680" },
+      "tryWait":    { "value": "0x13c370", "method": "symbol", "symbol": "_ZN2nn2os17TryWaitLightEventEPNS0_14LightEventTypeE", "note": "declared, unused (bridge diagnostic only)", "civ7": "0x1327e0" }
+    },
+    "pthread": {
+      "_comment": "ro.mjs PTHREAD_CODE + bootstrap.mjs NRO arg block. create: MC-specific prologue (word2 stp x26,x25 = fa6705a9 vs Civ7 str x25 = f92b00f9); offset is symbol-table-authoritative (pthread_create) and the tagged-handle store is disasm-confirmed, but the 24B prologue needle is NOT unique (11 generic-prologue hits) — it is an integrity check only, never a search key. join: byte-identical, needle unique in image. tryWait: MC-specific thunk (adrp-page / ldr-imm / b-target differ; words 1+3 mov x1,x0 + add x0,x8,#0xf0 byte-identical to Civ7); nn::os::TryWaitThread, contract call_rop(tryWait, thread-7, 0, 0) -> {0,1}, 1=exited, takes the UNTAGGED ThreadType*. tryWaitImplementation: byte-identical prologue, declared+verified but never called.",
+      "create": { "value": "0x14c440", "method": "symbol+disasm", "symbol": "pthread_create", "bytes": "ff4302d1fd7b04a9fa6705a9f85f06a9f65707a9f44f08a9", "identical": false, "note": "tagged-handle store confirmed by disasm: orr x8,x23,#7; str x8,[x19] @0x14c634; pthread_create(out,attr,entry,arg)", "civ7": "0x142180", "civ7Bytes": "ff4302d1fd7b04a9f92b00f9f85f06a9f65707a9f44f08a9" },
+      "join":   { "value": "0x14c760", "method": "symbol+bytes", "symbol": "pthread_join", "bytes": "e803202a1f0940f261020054fd7bbea9f44f01a9fd030091", "identical": true, "note": "unique needle hit; tagged-handle convention mvn w8,w0; tst x8,#7 then and x20,x0,#~7; takes the TAGGED handle", "civ7": "0x142480" },
+      "tryWait":{ "value": "0x140c80", "method": "symbol+disasm", "symbol": "_ZN2nn2os13TryWaitThreadEPNS0_10ThreadTypeE", "bytes": "48510090e10300aa08d546f900c10391b82c1414", "identical": false, "note": "thunk to PLT; NOT the manager variant ThreadManager::TryWaitThread@0x141da8; returns {0,1}, 1=exited", "civ7": "0x137110", "civ7Bytes": "484f00f0e10300aa084141f900c10391accf1214" },
+      "tryWaitImplementation": { "value": "0x1484f0", "method": "symbol+bytes", "symbol": "_ZN2nn2os6detail26ThreadManagerImplByHorizon20TryWaitForExitThreadEPNS0_10ThreadTypeE", "bytes": "ff0301d1fd7b01a9f51300f9f44f03a9fd43009128b041b9", "identical": true, "note": "declared+verified, never called; needle also hits 0x1485b0 (WaitForExitThread) — TryWaitForExitThread (non-blocking) is the pick; confirmed calling waitZero svc#0x18 and returning 1 on exit", "civ7": "0x13e120" }
+    },
+    "native": {
+      "_comment": "pm.mjs NATIVE + wire.mjs BARE_SEND. verifyNativeStubs scans 0x120 bytes from eventSyscallScan for the svc#0x11/#0x12 bare-svc patterns; both occur exactly once in the whole image, so the scan is unambiguous and the alignment check (hex-offset % 8) holds. waitZero == svc.WaitSync (0x175654).",
+      "eventSyscallScan": { "value": "0x175560", "method": "layout+scan", "note": "scan-region base; mirrors Civ7 0x168B00 so signal@+0xAC / clear@+0xB4 / waitZero@+0xF4 / cancelSync@+0x10C / bareSend@+0x154 / threadId@+0x174 all match Civ7 relative offsets", "civ7": "0x168B00" },
+      "eventSignal": { "value": "0x17560c", "method": "svc+bytes", "svc": "0x11", "bytes": "210200d4c0035fd6", "identical": true, "note": "svc#0x11 SignalEvent; ret; unique in image", "civ7": "0x168BAC" },
+      "eventClear":  { "value": "0x175614", "method": "svc+bytes", "svc": "0x12", "bytes": "410200d4c0035fd6", "identical": true, "note": "svc#0x12 ClearEvent; ret; unique in image", "civ7": "0x168BB4" },
+      "waitZero":    { "value": "0x175654", "method": "svc+bytes", "svc": "0x18", "bytes": "e00f1ff8010300d4e20340f9410000b9ff430091c0035fd6", "identical": true, "note": "out-param wrapper, 32-bit store; == svc.WaitSync", "civ7": "0x168BF4" },
+      "cancelSynchronization": { "value": "0x17566c", "method": "svc+bytes", "svc": "0x19", "bytes": "210300d4c0035fd6", "identical": true, "note": "svc#0x19 CancelSynchronization; ret", "civ7": "0x168C0C" },
+      "threadId":    { "value": "0x1756d4", "method": "svc+bytes", "svc": "0x25", "bytes": "e00f1ff8a10400d4e20340f9410000f9ff430091c0035fd6", "identical": true, "note": "out-param wrapper, 64-bit store", "civ7": "0x168C74" },
+      "processInfo": { "value": "0x1756fc", "method": "svc+bytes", "svc": "0x29", "bytes": "e00f1ff8210500d4e20340f9410000f9ff430091c0035fd6", "identical": true, "note": "out-param wrapper, 64-bit store; +0x19C from base (Civ7 +0x1A4 — an 8B shift in the region; the byte template uniquely identifies 0x1756fc)", "civ7": "0x168CA4" },
+      "bareSend":    { "value": "0x1756b4", "method": "svc+bytes", "svc": "0x22", "bytes": "410400d4c0035fd6", "identical": true, "note": "wire.mjs BARE_SEND; svc#0x22 SendSyncRequestWithUserBuffer(handle order: buffer,size,handle); unique in image", "civ7": "0x168C54" }
+    },
+    "smGetService": { "value": "0x159120", "method": "symbol", "symbol": "_ZN2nn2sm16GetServiceHandleEPNS_3svc6HandleEPKcm", "note": "ro.mjs SM_GET_SERVICE, 3-arg (out, name, len) — disasm-confirmed. == fs.SM_GetServiceHandle. NOT the core's 0x158f40 (2-arg ConnectToHipcService), which is a different shape.", "civ7": "0x14cc90" },
+    "svcQueryMemory": { "value": "0x17556c", "method": "caller+bytes", "svc": "0x06", "bytes": "e10f1ff8c10000d4e20340f9410000b9ff430091c0035fd6", "note": "ro.mjs SVC_QUERY_MEMORY. out-param wrapper (stores x1, not x0). Contract call_rop(qm, aux, aux+0x40, addr) -> base@0,size@8,type@0x10,perm@0x18 from aux. Confirmed via the ro-loader FindModuleHeader@0x14ff10 (bl #0x17556c; reads type at x0+0x10). Sits at +0xC from eventSyscallScan (mirrors Civ7).", "civ7": "0x168b0c" },
+    "_layout_mirror": {
+      "comment": "The MC SDK preserved the Civ7 native svc-wrapper region layout relative to eventSyscallScan. These relative offsets are identical Civ7==MC (except processInfo, noted), which both proves the mapping and anchors eventSyscallScan=0x175560:",
+      "queryMemory": "+0xC", "eventSignal": "+0xAC", "eventClear": "+0xB4", "waitZero": "+0xF4",
+      "cancelSync": "+0x10C", "bareSend": "+0x154", "threadId": "+0x174",
+      "processInfo": "Civ7 +0x1A4 / MC +0x19C (8B shift; byte template uniquely identifies 0x1756fc)"
+    }
+  },
+  "_thread_scheduling": {
+    "comment": "RESOLVED (user decision): fixed-priority scheduling. civfs borrowThreadScheduling needs THREAD_MANAGER_PTR — a private-layout DATA global (instance pointer), not a clean symbol; the walk offsets (manager+0xF8 list head, node+0x1B0 handle) are a private layout that may differ in MC's build, and civfs has no fallback. Vendored civfs threads.js patched: borrowThreadScheduling() returns fixed {priority: 0x28, core: 0} (bench-tunable FIXED_WORKER_PRIORITY/FIXED_WORKER_CORE); walk removed; THREAD_MANAGER_PTR kept as a 0n declared binding. Rationale (cross-ref only): bedROPfs PORTING.md measured the kernel accepting priorities up to 0x3A, refusing 0x3C (0xE001), and ran a 17-worker wave clean at base 0x28; the 13-slot wave spans 0x28..0x34. Convention check: nn::os::GetThreadPriority (0x140c30) = 'ldrsh w0,[x0,#0x44]; ret' (struct deref) and GetThreadCoreMask (0x140d30) = arg-shuffle thunk — neither matches the raw out-param svc style, so both are unused under fixed priority and held at 0n in offsets.js.",
+    "SVC_GetThreadPriority": { "value": "0x140c30", "method": "symbol", "symbol": "_ZN2nn2os17GetThreadPriorityEPKNS0_10ThreadTypeE", "note": "nn::os fn (struct-deref convention); UNUSED under fixed-priority scheduling — offsets.js holds 0n" },
+    "SVC_GetThreadCoreMask": { "value": "0x140d30", "method": "symbol", "symbol": "_ZN2nn2os17GetThreadCoreMaskEPiPmPKNS0_10ThreadTypeE", "note": "nn::os fn (arg-shuffle thunk); UNUSED under fixed-priority scheduling — offsets.js holds 0n" },
+    "SVC_SetThreadCoreMask": { "value": "0x1755fc", "method": "svc", "svc": "0x0f", "note": "see svc.SetThreadCoreMask; pre-set in offsets.js, runtime scan kept as zero-value fallback" },
+    "THREAD_MANAGER_PTR": null,
+    "FIXED_WORKER_PRIORITY": { "value": "0x28", "note": "bench-tunable default in patched civfs threads.js; range 0x28..0x34 for the 13-slot wave" },
+    "FIXED_WORKER_CORE": { "value": 0, "note": "single pinned core for the whole wave; bench-tunable" }
+  },
+  "_deferred": {
+    "comment": "CLOSED: fixed-priority scheduling applied to the vendored civfs (see _thread_scheduling and logs/mc-offsets.md 'civfs port patch'). THREAD_MANAGER_PTR not needed; every offset the wave machinery uses is derived above.",
+    "THREAD_MANAGER_PTR": "Closed: unused. If borrow-style scheduling is ever required, the manager layout must be re-derived live (read-only probe) — it is not statically derivable from image B."
+  }
+}
