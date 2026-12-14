@@ -67,19 +67,16 @@ Dry run (receive + validate, zero writes): set `PUBLISH = false` at the top of
 - **The [kaiHEN release](https://github.com/s8n/CivSwitchFS-kaiHEN/releases)** — **only
   tested with the `kaiHEN-20261201-civswitchfs` release**; other releases may not work.
   Copy its `sdcard/kaihen/` tree to the microSD card (it becomes `/kaihen/…` on-device).
-- **The custom `payload.js` bundled in this repo** — `kaihen/kaihen-payload.js`
-  (165,822 B, sha256 `ff0abd683418bf5a8d62202c4132e3610977a59c595f1b39a86a666aa8b60897`;
-  built from the CivSwitchFS fork — its builder `tools/build-kaihen.mjs` lives in that
-  repo, not this one).
+- **The custom `payload.js` bundled in this repo** — `kaihen/kaihen-payload.js`.
   **Replacement step**: after copying the release tree to the microSD card, overwrite
   `/kaihen/payload.js` with this repo's `kaihen/kaihen-payload.js`. The chain expects
   this custom build, **not** the stock file from the release.
 
   > Note: the CivSwitchFS fork this payload was built from is currently **not published**;
   > it will be published soon.
-- Minecraft Bedrock on Switch, **fw 23.0.1** (all ROP offsets are firmware-specific —
+- Minecraft Bedrock **v1.26.62** on Switch, **fw 23.0.1** (all ROP offsets are firmware-specific —
   see `offsets/mc-offsets.json`)
-- BedROP runner installed (the pack above)
+- BedROP runner installed
 - For deploy only: a PC on the same network with Python 3
 
 ### Expected `/kaihen/` tree on the microSD card
@@ -116,7 +113,7 @@ tools/      analysis & verification tooling (capstone-wasm); nintendo-block-*.tx
 - Deploy is fail-safe by construction: validation precedes all destructive steps; a single
   commit at the very end; read-back verification before commit.
 - Gate failure at boot falls through to the listener; the Net Runner subpack position is a
-  physical rollback switch; worst case, restore a known-good BedROP save from the profile.
+  physical rollback switch.
 - Subpack selection changes (and any pack edit) require a **full game close + reopen**.
 
 ## Verification status
