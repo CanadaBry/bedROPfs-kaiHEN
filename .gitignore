@@ -2,3 +2,7 @@
 logs/
 
 node_modules/
+
+# Python bytecode caches
+__pycache__/
+*.pyc

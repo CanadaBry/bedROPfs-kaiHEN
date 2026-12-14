@@ -1,0 +1,17 @@
+{
+  "script": "persist_deploy.js",
+  "files": [
+    {
+      "save": "user0:/games/com.mojang/resource_packs/payload/subpacks/kaihen/hbui/main.js",
+      "local": "upgraded_main.js"
+    },
+    {
+      "save": "user0:/games/com.mojang/resource_packs/payload/subpacks/kaihen/hbui/core.js",
+      "local": "../../civfs/CivSwitchFS/dist/core.js"
+    },
+    {
+      "save": "user0:/games/com.mojang/resource_packs/payload/manifest.json",
+      "local": "production_manifest.json"
+    }
+  ]
+}
