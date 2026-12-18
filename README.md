@@ -1,5 +1,10 @@
 # bedROPfs-kaiHEN
 
+> [!IMPORTANT]
+> **This project has been replaced by [MCSwitchFS-kaiHEN](https://github.com/CanadaBry/MCSwitchFS-kaiHEN).**
+> The work continues there with release artifacts and end-user documentation;
+> this repository is kept for reference.
+
 > ## ⚠️ DISCLAIMER — RUN AT YOUR OWN RISK
 >
 > This project is **research / exploit tooling**, published for **educational purposes only**.
